@@ -1,7 +1,7 @@
 {
-  "name": "FokusKu - Manajemen Tugas & Pomodoro",
+  "name": "FokusKu - Manajemen Tugas, Kalender & Pomodoro",
   "short_name": "FokusKu",
-  "description": "Aplikasi produktivitas mirip TickTick dengan Tugas, Matriks Eisenhower, Pomodoro, dan Pelacak Kebiasaan.",
+  "description": "Aplikasi produktivitas lengkap dengan Tugas, Pengingat, Kalender, Matriks Eisenhower, Pomodoro, Kebiasaan, dan Cadangan JSON.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",

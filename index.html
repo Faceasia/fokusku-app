@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4F46E5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>FokusKu - Manajemen Tugas & Produktivitas</title>
+  <title>FokusKu - Manajemen Tugas, Kalender & Produktivitas</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -28,22 +28,21 @@
     };
   </script>
   <style>
-    /* Safe area padding untuk Android notch & navigation bar */
     body {
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-    input, textarea { user-select: text; }
+    input, textarea, select { user-select: text; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes pop {
       0% { transform: scale(0.95); }
-      50% { transform: scale(1.05); }
+      50% { transform: scale(1.03); }
       100% { transform: scale(1); }
     }
-    .animate-pop { animation: pop 0.2s ease-out; }
+    .animate-pop { animation: pop 0.18s ease-out; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 h-screen flex flex-col overflow-hidden font-sans">
@@ -62,8 +61,14 @@
         </div>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="btnDarkMode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Mode Gelap/Terang">
+    <div class="flex items-center gap-1.5">
+      <button id="btnNotifPerm" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm" title="Aktifkan Notifikasi">
+        🔔
+      </button>
+      <button id="btnOpenBackup" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm" title="Cadangan & Pemulihan Data">
+        💾
+      </button>
+      <button id="btnDarkMode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm" title="Mode Gelap/Terang">
         <span id="themeIcon">🌙</span>
       </button>
     </div>
@@ -90,7 +95,7 @@
               <span id="count-today" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-600/30">0</span>
             </button>
             <button data-filter="upcoming" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-              <span class="flex items-center gap-2.5">🗓️ 7 Hari Mendatang</span>
+              <span class="flex items-center gap-2.5">🗓️ Mendatang</span>
               <span id="count-upcoming" class="text-xs text-slate-400">0</span>
             </button>
             <button data-filter="inbox" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -111,6 +116,12 @@
           </div>
           <div id="folderList" class="space-y-1"></div>
         </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 px-3">
+          <button id="btnSidebarBackup" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span>💾</span> Ekspor / Impor Cadangan
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -120,21 +131,24 @@
       <!-- VIEW 1: TASKS -->
       <section id="view-tasks" class="view-section flex-1 flex flex-col overflow-hidden">
         <!-- Quick Add Bar -->
-        <div class="p-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
-          <form id="quickAddForm" class="flex flex-col sm:flex-row gap-2">
-            <input id="quickTaskInput" type="text" placeholder="Tambah tugas baru... (misal: Kirim laporan proyek)" required
-              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-brand-500/20 text-sm outline-none transition" />
-            <div class="flex items-center gap-2">
-              <input id="quickTaskDate" type="date" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 outline-none" />
-              <select id="quickTaskPriority" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 outline-none">
+        <div class="p-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
+          <form id="quickAddForm" class="flex flex-col gap-2">
+            <div class="flex gap-2">
+              <input id="quickTaskInput" type="text" placeholder="Tambah tugas baru... (misal: Rapat tim)" required
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-brand-500/20 text-sm outline-none transition" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm active:scale-95 transition shrink-0">
+                Tambah
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="quickTaskDate" type="date" title="Tanggal" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 outline-none" />
+              <input id="quickTaskTime" type="time" title="Jam Pengingat" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 outline-none" />
+              <select id="quickTaskPriority" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 outline-none">
                 <option value="none">⚪ Normal</option>
                 <option value="low">🔵 Rendah</option>
                 <option value="medium">🟡 Sedang</option>
                 <option value="high">🔴 Tinggi</option>
               </select>
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm active:scale-95 transition">
-                Tambah
-              </button>
             </div>
           </form>
         </div>
@@ -143,7 +157,30 @@
         <div id="taskListContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5 pb-24"></div>
       </section>
 
-      <!-- VIEW 2: EISENHOWER MATRIX -->
+      <!-- VIEW 2: CALENDAR -->
+      <section id="view-calendar" class="view-section hidden flex-1 overflow-y-auto p-4 pb-24 space-y-4">
+        <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <button id="btnPrevMonth" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold">◀</button>
+            <h2 id="calMonthLabel" class="font-bold text-base">Desember 2026</h2>
+            <button id="btnNextMonth" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold">▶</button>
+          </div>
+          <div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-400 mb-2">
+            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+        </div>
+
+        <div class="max-w-2xl mx-auto space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 id="selectedCalDateLabel" class="text-sm font-bold text-slate-600 dark:text-slate-300">Tugas pada tanggal terpilih</h3>
+            <button id="btnAddOnCalDate" class="text-xs font-semibold text-brand-600 hover:underline">+ Tambah di tanggal ini</button>
+          </div>
+          <div id="calendarTaskList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: EISENHOWER MATRIX -->
       <section id="view-matrix" class="view-section hidden flex-1 overflow-y-auto p-4 pb-24">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border-t-4 border-rose-500 shadow-sm flex flex-col">
@@ -165,7 +202,7 @@
         </div>
       </section>
 
-      <!-- VIEW 3: POMODORO FOCUS -->
+      <!-- VIEW 4: POMODORO FOCUS -->
       <section id="view-pomodoro" class="view-section hidden flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center pb-24">
         <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 text-center space-y-6">
           <div class="flex justify-center gap-2">
@@ -174,7 +211,7 @@
             <button data-pomo="15" class="pomo-mode px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Panjang (15m)</button>
           </div>
 
-          <div class="relative w-56 h-56 mx-auto flex items-center justify-center rounded-full border-8 border-brand-100 dark:border-slate-800">
+          <div class="relative w-52 h-52 mx-auto flex items-center justify-center rounded-full border-8 border-brand-100 dark:border-slate-800">
             <div>
               <div id="pomoDisplay" class="text-5xl font-extrabold tracking-tight font-mono">25:00</div>
               <p id="pomoStatus" class="text-xs text-slate-400 mt-1">Siap untuk fokus</p>
@@ -196,7 +233,7 @@
         </div>
       </section>
 
-      <!-- VIEW 4: HABITS -->
+      <!-- VIEW 5: HABITS -->
       <section id="view-habits" class="view-section hidden flex-1 overflow-y-auto p-4 pb-24">
         <div class="max-w-2xl mx-auto space-y-4">
           <form id="habitForm" class="flex gap-2 bg-white dark:bg-slate-900 p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
@@ -214,50 +251,84 @@
     <div id="detailModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-end lg:items-center justify-center">
       <div class="bg-white dark:bg-slate-900 w-full lg:max-w-lg rounded-t-3xl lg:rounded-3xl p-6 space-y-4 shadow-xl animate-pop">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <span class="text-xs font-bold uppercase text-brand-600">Detail Tugas</span>
+          <span class="text-xs font-bold uppercase text-brand-600">Detail Tugas & Pengingat</span>
           <button id="btnCloseDetail" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">✕</button>
         </div>
         <input id="detailTitle" type="text" class="w-full text-lg font-bold bg-transparent border-b border-slate-200 dark:border-slate-700 pb-2 outline-none" />
         <textarea id="detailNotes" rows="3" placeholder="Tambahkan catatan atau deskripsi..." class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-xs text-slate-400 block mb-1">Tanggal Jatuh Tempo</label>
+            <label class="text-xs text-slate-400 block mb-1">Tanggal</label>
             <input id="detailDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
           <div>
-            <label class="text-xs text-slate-400 block mb-1">Prioritas</label>
-            <select id="detailPriority" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-              <option value="none">Normal</option>
-              <option value="low">Rendah</option>
-              <option value="medium">Sedang</option>
-              <option value="high">Tinggi</option>
-            </select>
+            <label class="text-xs text-slate-400 block mb-1">Jam Pengingat 🔔</label>
+            <input id="detailTime" type="time" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Prioritas</label>
+          <select id="detailPriority" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+            <option value="none">Normal</option>
+            <option value="low">Rendah</option>
+            <option value="medium">Sedang</option>
+            <option value="high">Tinggi</option>
+          </select>
         </div>
         <div class="flex justify-between pt-3">
           <button id="btnDeleteTask" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/50 text-sm font-semibold">Hapus Tugas</button>
-          <button id="btnSaveDetail" class="px-6 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan Perubahan</button>
+          <button id="btnSaveDetail" class="px-6 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKUP & RESTORE MODAL -->
+    <div id="backupModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-end lg:items-center justify-center">
+      <div class="bg-white dark:bg-slate-900 w-full lg:max-w-md rounded-t-3xl lg:rounded-3xl p-6 space-y-4 shadow-xl animate-pop">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <span class="text-xs font-bold uppercase text-brand-600">Cadangan & Pemulihan Data</span>
+          <button id="btnCloseBackup" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">✕</button>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Simpan seluruh tugas, folder, dan kebiasaan Anda menjadi file <strong>.JSON</strong> agar aman saat berpindah perangkat atau membersihkan cache browser.
+        </p>
+        <div class="space-y-3 pt-2">
+          <button id="btnExportJSON" class="w-full py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+            <span>⬇️</span> Unduh File Cadangan (.JSON)
+          </button>
+          <label class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+            <span>⬆️</span> Pulihkan dari File (.JSON)
+            <input id="inputImportJSON" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div id="notifStatusBox" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <span>Status Notifikasi Browser:</span>
+          <span id="notifStatusBadge" class="font-bold">Memeriksa...</span>
         </div>
       </div>
     </div>
 
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR (MOBILE ANDROID STYLE) -->
-  <nav class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex justify-around items-center shrink-0 z-20">
-    <button data-view="tasks" class="tab-btn flex flex-col items-center py-1 px-3 rounded-xl text-brand-600 font-semibold text-xs">
+  <!-- BOTTOM NAVIGATION BAR (5 TABS) -->
+  <nav class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex justify-around items-center shrink-0 z-20">
+    <button data-view="tasks" class="tab-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-brand-600 font-semibold text-[11px]">
       <span class="text-lg">☑️</span>
       <span>Tugas</span>
     </button>
-    <button data-view="matrix" class="tab-btn flex flex-col items-center py-1 px-3 rounded-xl text-slate-500 dark:text-slate-400 text-xs">
+    <button data-view="calendar" class="tab-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-500 dark:text-slate-400 text-[11px]">
+      <span class="text-lg">📅</span>
+      <span>Kalender</span>
+    </button>
+    <button data-view="matrix" class="tab-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-500 dark:text-slate-400 text-[11px]">
       <span class="text-lg">⊞</span>
       <span>Matriks</span>
     </button>
-    <button data-view="pomodoro" class="tab-btn flex flex-col items-center py-1 px-3 rounded-xl text-slate-500 dark:text-slate-400 text-xs">
+    <button data-view="pomodoro" class="tab-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-500 dark:text-slate-400 text-[11px]">
       <span class="text-lg">⏱️</span>
       <span>Fokus</span>
     </button>
-    <button data-view="habits" class="tab-btn flex flex-col items-center py-1 px-3 rounded-xl text-slate-500 dark:text-slate-400 text-xs">
+    <button data-view="habits" class="tab-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-500 dark:text-slate-400 text-[11px]">
       <span class="text-lg">🌱</span>
       <span>Kebiasaan</span>
     </button>
