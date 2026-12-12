@@ -1,0 +1,18 @@
+{
+  "name": "FokusKu - Manajemen Tugas & Pomodoro",
+  "short_name": "FokusKu",
+  "description": "Aplikasi produktivitas mirip TickTick dengan Tugas, Matriks Eisenhower, Pomodoro, dan Pelacak Kebiasaan.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/4697/4697260.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
